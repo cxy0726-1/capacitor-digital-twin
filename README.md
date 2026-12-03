@@ -1,5 +1,9 @@
 # 平行板电容器数字孪生实验台
 
+## 在线访问
+
+https://cxy0726-1.github.io/capacitor-digital-twin/
+
 ## 运行方式
 
 在 `capacitor_twin` 目录中运行：
