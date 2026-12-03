@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="可交互的平行板电容器数字孪生实验平台，支持参数调节、电场可视化与实时计算。"
+    />
+    <meta name="theme-color" content="#f4f7f8" />
+    <title>平行板电容器 · 数字孪生实验台</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="返回实验台首页">
+        <span class="brand-mark" aria-hidden="true">
+          <i data-lucide="circuit-board"></i>
+        </span>
+        <span class="brand-copy">
+          <strong>平行板电容器</strong>
+          <span>数字孪生实验台</span>
+        </span>
+      </a>
+
+      <div class="topbar-center">
+        <span class="live-status">
+          <span class="live-dot" aria-hidden="true"></span>
+          实时模型
+        </span>
+        <span class="topbar-note">理想平行板 · 忽略边缘效应</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="button button-quiet" id="exportButton" type="button">
+          <i data-lucide="download"></i>
+          <span>导出数据</span>
+        </button>
+        <button class="button button-quiet" id="resetButton" type="button">
+          <i data-lucide="rotate-ccw"></i>
+          <span>恢复标准值</span>
+        </button>
+        <button class="button button-primary" id="demoButton" type="button">
+          <i data-lucide="play"></i>
+          <span>自动演示</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section class="lab-grid" aria-label="电容器数字孪生实验区">
+        <aside class="panel control-panel" aria-labelledby="controlTitle">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">PARAMETERS</p>
+              <h2 id="controlTitle">实验参数</h2>
+            </div>
+            <span class="panel-index">01</span>
+          </div>
+
+          <div class="control-list">
+            <div class="control-group">
+              <div class="control-label">
+                <label for="areaInput">极板面积 <span class="symbol">S</span></label>
+                <output id="areaValue" for="areaInput">400 cm²</output>
+              </div>
+              <input
+                id="areaInput"
+                class="range-control"
+                type="range"
+                min="50"
+                max="1200"
+                step="10"
+                value="400"
+              />
+              <div class="range-ends">
+                <span>50 cm²</span>
+                <span>1200 cm²</span>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="distanceInput">极板间距 <span class="symbol">d</span></label>
+                <output id="distanceValue" for="distanceInput">2.0 mm</output>
+              </div>
+              <input
+                id="distanceInput"
+                class="range-control"
+                type="range"
+                min="0.2"
+                max="10"
+                step="0.1"
+                value="2"
+              />
+              <div class="range-ends">
+                <span>0.2 mm</span>
+                <span>10.0 mm</span>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="dielectricInput">相对介电常数 <span class="symbol">εᵣ</span></label>
+                <output id="dielectricValue" for="dielectricInput">1.0</output>
+              </div>
+              <input
+                id="dielectricInput"
+                class="range-control"
+                type="range"
+                min="1"
+                max="12"
+                step="0.1"
+                value="1"
+              />
+              <div class="range-ends">
+                <span>空气 1.0</span>
+                <span>高介电 12.0</span>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="voltageInput">极板电压 <span class="symbol">U</span></label>
+                <output id="voltageValue" for="voltageInput">12 V</output>
+              </div>
+              <input
+                id="voltageInput"
+                class="range-control"
+                type="range"
+                min="1"
+                max="200"
+                step="1"
+                value="12"
+              />
+              <div class="range-ends">
+                <span>1 V</span>
+                <span>200 V</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-divider"></div>
+
+          <div class="toggle-row">
+            <span>
+              <i data-lucide="waves"></i>
+              电场线
+            </span>
+            <label class="switch" aria-label="显示或隐藏电场线">
+              <input id="fieldToggle" type="checkbox" checked />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="scenario-block">
+            <div class="scenario-heading">
+              <span>场景预设</span>
+              <i data-lucide="sliders-horizontal"></i>
+            </div>
+            <div class="preset-grid" role="group" aria-label="实验场景预设">
+              <button class="preset-button is-active" type="button" data-preset="standard">
+                空气电容
+              </button>
+              <button class="preset-button" type="button" data-preset="film">
+                薄膜电容
+              </button>
+              <button class="preset-button" type="button" data-preset="sensor">
+                微位移传感
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <section class="stage-column" aria-labelledby="stageTitle">
+          <div class="panel stage-panel">
+            <div class="stage-toolbar">
+              <div>
+                <p class="eyebrow">DIGITAL TWIN</p>
+                <h1 id="stageTitle">平行板电容器</h1>
+              </div>
+              <div class="stage-toolbar-meta">
+                <span class="mode-pill" id="modePill">教学标准</span>
+                <span class="stage-caption" id="stageCaption">空气介质</span>
+              </div>
+            </div>
+
+            <div class="stage-wrap" id="capacitorStage">
+              <div class="stage-badge">
+                <i data-lucide="move-vertical"></i>
+                <span>上极板可拖动</span>
+              </div>
+              <div class="stage-live-value">
+                <span>当前电容</span>
+                <strong id="stageCapacitance">177.1 pF</strong>
+              </div>
+
+              <svg
+                id="twinSvg"
+                class="twin-svg"
+                viewBox="0 0 900 560"
+                role="img"
+                aria-labelledby="svgTitle svgDesc"
+              >
+                <title id="svgTitle">平行板电容器截面示意图</title>
+                <desc id="svgDesc">
+                  两块带电平行极板之间的电场、介质与几何尺寸会随实验参数实时变化。
+                </desc>
+                <defs>
+                  <linearGradient id="plateGradient" x1="0" x2="1">
+                    <stop offset="0" stop-color="#90a1ad" />
+                    <stop offset="0.18" stop-color="#eef3f5" />
+                    <stop offset="0.52" stop-color="#c4cfd5" />
+                    <stop offset="0.82" stop-color="#f7fafb" />
+                    <stop offset="1" stop-color="#83939f" />
+                  </linearGradient>
+                  <pattern id="stageGrid" width="36" height="36" patternUnits="userSpaceOnUse">
+                    <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#dce6e9" stroke-width="1" />
+                  </pattern>
+                  <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#183044" flood-opacity="0.12" />
+                  </filter>
+                  <marker
+                    id="fieldArrow"
+                    markerWidth="8"
+                    markerHeight="8"
+                    refX="4"
+                    refY="4"
+                    orient="auto"
+                  >
+                    <path d="M0,0 L8,4 L0,8 Z" fill="#0f766e"></path>
+                  </marker>
+                  <marker
+                    id="dimensionArrow"
+                    markerWidth="7"
+                    markerHeight="7"
+                    refX="3.5"
+                    refY="3.5"
+                    orient="auto-start-reverse"
+                  >
+                    <path d="M0,0 L7,3.5 L0,7 Z" fill="#60717d"></path>
+                  </marker>
+                </defs>
+
+                <rect class="stage-grid" x="0" y="0" width="900" height="560" fill="url(#stageGrid)" />
+                <path class="axis-line" d="M 80 280 H 160" />
+                <text class="axis-label" x="88" y="264">中心轴</text>
+
+                <g id="circuitGroup" aria-hidden="true">
+                  <path class="wire-line" d="M 120 178 H 64 V 390 H 120" />
+                  <circle class="terminal" cx="64" cy="284" r="18"></circle>
+                  <text class="terminal-label" x="64" y="290" text-anchor="middle">U</text>
+                </g>
+
+                <g id="dielectricGroup">
+                  <rect
+                    id="dielectricRect"
+                    x="230"
+                    y="200"
+                    width="440"
+                    height="160"
+                    rx="8"
+                    class="dielectric-body"
+                  ></rect>
+                  <text id="dielectricLabel" x="450" y="286" text-anchor="middle" class="dielectric-label">
+                    空气介质 εᵣ = 1.0
+                  </text>
+                </g>
+
+                <g id="fieldLines" aria-hidden="true"></g>
+
+                <g id="topPlateGroup" filter="url(#softShadow)">
+                  <rect id="topPlate" x="230" y="200" width="440" height="20" rx="3" class="plate"></rect>
+                  <rect id="topPlateHit" x="230" y="184" width="440" height="54" rx="8" class="plate-hit"></rect>
+                </g>
+                <g id="bottomPlateGroup" filter="url(#softShadow)">
+                  <rect id="bottomPlate" x="230" y="340" width="440" height="20" rx="3" class="plate"></rect>
+                </g>
+
+                <g id="positiveCharges" aria-hidden="true"></g>
+                <g id="negativeCharges" aria-hidden="true"></g>
+
+                <g id="dimensionGroup">
+                  <line
+                    id="dimensionLine"
+                    x1="180"
+                    y1="210"
+                    x2="180"
+                    y2="350"
+                    marker-start="url(#dimensionArrow)"
+                    marker-end="url(#dimensionArrow)"
+                    class="dimension-line"
+                  ></line>
+                  <line id="dimensionCapTop" x1="168" y1="210" x2="206" y2="210" class="dimension-cap"></line>
+                  <line id="dimensionCapBottom" x1="168" y1="350" x2="206" y2="350" class="dimension-cap"></line>
+                  <rect id="dimensionLabelBg" x="132" y="268" width="96" height="34" rx="6"></rect>
+                  <text id="dimensionText" x="180" y="290" text-anchor="middle" class="dimension-text">
+                    d = 2.0 mm
+                  </text>
+                </g>
+
+                <g id="plateLabels" aria-hidden="true">
+                  <text id="topPlateSymbol" x="200" y="216" text-anchor="end" class="plate-symbol">+Q</text>
+                  <text id="bottomPlateSymbol" x="200" y="356" text-anchor="end" class="plate-symbol">−Q</text>
+                  <text id="areaLabel" x="450" y="188" text-anchor="middle" class="area-label">
+                    S = 400 cm²
+                  </text>
+                </g>
+
+                <g id="dragHintGroup" aria-hidden="true">
+                  <circle id="dragHandle" cx="450" cy="176" r="15" class="drag-handle"></circle>
+                  <path d="M 444 176 H 456 M 450 170 V 182" class="drag-handle-mark"></path>
+                </g>
+              </svg>
+
+              <div class="demo-progress" id="demoProgress" aria-hidden="true">
+                <span id="demoProgressBar"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="analysis-grid">
+            <section class="panel chart-panel" aria-labelledby="chartTitle">
+              <div class="mini-heading">
+                <div>
+                  <p class="eyebrow">C–d RESPONSE</p>
+                  <h2 id="chartTitle">电容–间距响应</h2>
+                </div>
+                <span class="curve-note">反比关系</span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="capacitanceChart" aria-label="电容随极板间距变化曲线"></canvas>
+              </div>
+            </section>
+
+            <section class="panel sensor-panel" aria-labelledby="sensorTitle">
+              <div class="mini-heading">
+                <div>
+                  <p class="eyebrow">DISPLACEMENT</p>
+                  <h2 id="sensorTitle">微位移灵敏度</h2>
+                </div>
+                <i data-lucide="crosshair"></i>
+              </div>
+              <div class="sensor-value">
+                <strong id="sensitivityValue">0.0177</strong>
+                <span>pF / μm</span>
+              </div>
+              <div class="sensor-scale">
+                <span>位移 1 μm</span>
+                <strong id="deltaCapacitance">0.0177 pF</strong>
+              </div>
+              <div class="sensor-meter" aria-hidden="true">
+                <span id="sensorMeterBar"></span>
+              </div>
+              <p class="sensor-caption">固定面积与介质，用极板间距变化反推微小位移。</p>
+            </section>
+          </div>
+        </section>
+
+        <aside class="panel output-panel" aria-labelledby="outputTitle">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">LIVE OUTPUT</p>
+              <h2 id="outputTitle">实时结果</h2>
+            </div>
+            <span class="panel-index">02</span>
+          </div>
+
+          <div class="metric-grid" aria-live="polite">
+            <article class="metric-card metric-emphasis">
+              <span class="metric-label">电容 C</span>
+              <strong id="metricCapacitance">177.1 pF</strong>
+              <span class="metric-formula">C = ε₀εᵣS / d</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">电荷量 Q</span>
+              <strong id="metricCharge">2.125 nC</strong>
+              <span class="metric-formula">Q = CU</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">电场强度 E</span>
+              <strong id="metricField">6.00 kV/m</strong>
+              <span class="metric-formula">E = U / d</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">储能 U<sub>e</sub></span>
+              <strong id="metricEnergy">12.75 nJ</strong>
+              <span class="metric-formula">Uₑ = ½CU²</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">面电荷密度 σ</span>
+              <strong id="metricSigma">5.31 µC/m²</strong>
+              <span class="metric-formula">σ = Q / S</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">介电材料</span>
+              <strong id="metricMaterial">空气</strong>
+              <span class="metric-formula" id="metricRelative">εᵣ = 1.0</span>
+            </article>
+          </div>
+
+          <div class="formula-block">
+            <div class="formula-heading">
+              <span>核心计算式</span>
+              <i data-lucide="function-square"></i>
+            </div>
+            <div class="formula-display">
+              <span>C =</span>
+              <span class="fraction">
+                <span>ε₀ εᵣ S</span>
+                <span>d</span>
+              </span>
+            </div>
+            <p>
+              ε₀ = 8.854 × 10<sup>−12</sup> F/m，S 为极板正对面积，d 为板间距离。
+            </p>
+          </div>
+
+          <div class="history-block">
+            <div class="history-heading">
+              <span>参数记录</span>
+              <span class="history-count" id="historyCount">0</span>
+            </div>
+            <ol class="history-list" id="historyList">
+              <li class="history-empty">调节任一参数后记录变化</li>
+            </ol>
+          </div>
+        </aside>
+      </section>
+
+      <section class="answers-section" aria-labelledby="answersTitle">
+        <div class="answers-heading">
+          <div>
+            <p class="eyebrow">HOMEWORK RESPONSE</p>
+            <h2 id="answersTitle">作业答题卡</h2>
+          </div>
+          <div class="answer-actions">
+            <button class="button button-quiet" id="copyUrlButton" type="button">
+              <i data-lucide="link"></i>
+              <span>复制平台链接</span>
+            </button>
+            <button class="button button-quiet" id="copyAnswersButton" type="button">
+              <i data-lucide="clipboard-copy"></i>
+              <span>复制答案</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="answer-grid">
+          <article class="answer-card">
+            <div class="answer-number">1</div>
+            <div class="answer-content">
+              <h3>数字孪生平台</h3>
+              <p>本页面可由下方本地链接直接打开，调整参数与拖动极板均会实时更新物理量。</p>
+              <div class="url-row">
+                <code id="platformUrl">正在获取平台地址…</code>
+                <span class="url-status">可交互</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="answer-card">
+            <div class="answer-number">2</div>
+            <div class="answer-content">
+              <h3>改变极板间距 d</h3>
+              <p>
+                <strong>电容值减小。</strong> 当板间电压一定时，C 与 d 成反比，因此电荷量 Q
+                和储能 Uₑ 也减小；电场强度 E = U/d 同样随 d 增大而减小。
+              </p>
+              <div class="relation-strip">
+                <span>d ↑</span>
+                <i data-lucide="arrow-right"></i>
+                <span>C ↓</span>
+                <span>Q ↓</span>
+                <span>E ↓</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="answer-card">
+            <div class="answer-number">3</div>
+            <div class="answer-content">
+              <h3>核心物理公式</h3>
+              <div class="answer-formula">C = ε₀εᵣS / d</div>
+              <p>配套关系式：Q = CU，E = U/d，Uₑ = ½CU²，σ = Q/S。</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>物理模型：理想平行板电容器</span>
+      <span id="footerStatus">参数已同步</span>
+      <span id="currentDate"></span>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./assets/lucide.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
